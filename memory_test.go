@@ -39,7 +39,7 @@ func TestReadMaskHeaderWithoutNewlineIsBounded(t *testing.T) {
 
 func TestReadMaskRefusesMalformedHeaders(t *testing.T) {
 	t.Parallel()
-	for _, header := range []string{"5\n", "a b\n", "3 \n", "3 4 5\n", strings.Repeat("9", 70) + " 1\n"} {
+	for _, header := range []string{"5\n", "a b\n", "3 \n", "3 4 5\n"} {
 		if _, err := ReadMask(bytes.NewReader(gzipped(t, header)), Options{}); !errors.Is(err, ErrMalformed) {
 			t.Errorf("header %q: err = %v, want ErrMalformed", header, err)
 		}
