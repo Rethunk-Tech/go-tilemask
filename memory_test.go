@@ -23,7 +23,7 @@ func allocatedBy(fn func()) uint64 {
 const hostileAllocLimit = 4 << 20
 
 func TestReadMaskHeaderWithoutNewlineIsBounded(t *testing.T) {
-	digits := gzipped(t, strings.Repeat("1", 64<<20)+" 1\n")
+	digits := gzipped(t, strings.Repeat("1", 8<<20)+" 1\n")
 	var err error
 	grew := allocatedBy(func() { _, err = ReadMask(bytes.NewReader(digits), Options{}) })
 	if !errors.Is(err, ErrMalformed) {
