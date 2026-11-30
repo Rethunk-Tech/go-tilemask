@@ -325,27 +325,29 @@ func TestDecodeMapRefusesWhatItCannotRead(t *testing.T) {
 	}
 }
 
+var mapSizeCases = map[string]struct {
+	doc  string
+	f    Format
+	w, h int
+	ok   bool
+}{
+	"tmx":                {`<?xml version="1.0"?><map version="1.10" width="30" height="20"><layer/></map>`, TMX, 30, 20, true},
+	"height first":       {`<map height="20" tilewidth="16" width="30"/>`, TMX, 30, 20, true},
+	"long head":          {`<!-- ` + strings.Repeat("x", 8000) + ` --><map width="3" height="4"/>`, TMX, 3, 4, true},
+	"layer size ignored": {`<map width="3" height="4"><layer width="9" height="9"/></map>`, TMX, 3, 4, true},
+	"tmx zero":           {`<map width="0" height="4"/>`, TMX, 0, 0, false},
+	"tmx missing":        {`<map width="3"/>`, TMX, 0, 0, false},
+	"tmx not a number":   {`<map width="x" height="4"/>`, TMX, 0, 0, false},
+	"tmx other root":     {`<tileset width="3" height="4"/>`, TMX, 0, 0, false},
+	"tmx empty":          {``, TMX, 0, 0, false},
+	"tmj":                {`{"layers":[{"width":9,"height":9}],"width":30,"height":20}`, TMJ, 30, 20, true},
+	"tmj negative":       {`{"width":-3,"height":4}`, TMJ, 0, 0, false},
+	"tmj not json":       {`<map/>`, TMJ, 0, 0, false},
+}
+
 func TestMapSizeReadsTheRootElement(t *testing.T) {
 	t.Parallel()
-	for name, c := range map[string]struct {
-		doc  string
-		f    Format
-		w, h int
-		ok   bool
-	}{
-		"tmx":                {`<?xml version="1.0"?><map version="1.10" width="30" height="20"><layer/></map>`, TMX, 30, 20, true},
-		"height first":       {`<map height="20" tilewidth="16" width="30"/>`, TMX, 30, 20, true},
-		"long head":          {`<!-- ` + strings.Repeat("x", 8000) + ` --><map width="3" height="4"/>`, TMX, 3, 4, true},
-		"layer size ignored": {`<map width="3" height="4"><layer width="9" height="9"/></map>`, TMX, 3, 4, true},
-		"tmx zero":           {`<map width="0" height="4"/>`, TMX, 0, 0, false},
-		"tmx missing":        {`<map width="3"/>`, TMX, 0, 0, false},
-		"tmx not a number":   {`<map width="x" height="4"/>`, TMX, 0, 0, false},
-		"tmx other root":     {`<tileset width="3" height="4"/>`, TMX, 0, 0, false},
-		"tmx empty":          {``, TMX, 0, 0, false},
-		"tmj":                {`{"layers":[{"width":9,"height":9}],"width":30,"height":20}`, TMJ, 30, 20, true},
-		"tmj negative":       {`{"width":-3,"height":4}`, TMJ, 0, 0, false},
-		"tmj not json":       {`<map/>`, TMJ, 0, 0, false},
-	} {
+	for name, c := range mapSizeCases {
 		w, h, err := MapSize(strings.NewReader(c.doc), c.f)
 		if c.ok != (err == nil) || w != c.w || h != c.h || (!c.ok && !errors.Is(err, ErrMalformed)) {
 			t.Errorf("%s: %d x %d, %v", name, w, h, err)

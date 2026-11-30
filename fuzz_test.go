@@ -111,20 +111,8 @@ func FuzzDecodeMap(f *testing.F) {
 }
 
 func FuzzMapSize(f *testing.F) {
-	for _, seed := range []struct {
-		doc []byte
-		xml bool
-	}{
-		{[]byte(`<?xml version="1.0"?><map version="1.10" width="30" height="20"><layer/></map>`), true},
-		{[]byte(`<map height="20" tilewidth="16" width="30"/>`), true},
-		{[]byte(`<map width="3" height="4"><layer width="9" height="9"/></map>`), true},
-		{[]byte(`<map width="0" height="4"/>`), true},
-		{[]byte(`<tileset width="3" height="4"/>`), true},
-		{[]byte(`{"layers":[{"width":9,"height":9}],"width":30,"height":20}`), false},
-		{[]byte(`{"width":-3,"height":4}`), false},
-		{[]byte(`<map/>`), false},
-	} {
-		f.Add(seed.doc, seed.xml)
+	for _, c := range mapSizeCases {
+		f.Add([]byte(c.doc), c.f == TMX)
 	}
 	f.Fuzz(func(t *testing.T, raw []byte, xmlFormat bool) {
 		format := TMJ
