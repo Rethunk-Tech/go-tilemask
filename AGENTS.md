@@ -2,11 +2,6 @@
 
 Package `tilemask` reports which pixels of a PNG, and which tiles of a Tiled map, are occupied, and projects a pixel mask onto a grid of any cell size. Any tool that reads sprite art or TMX/TMJ maps imports it. It imports only the standard library, no file-system module, and never names a game, format owner or caller.
 
-## Gate
-
-`gate` is the command. Each override in `.gate.toml` is there because a runner
-cannot resolve that check from PATH.
-
 ## Shape
 
 - Every size check goes through `areaWithin`, which divides rather than multiplies: a declared size whose product wraps negative would otherwise pass.
