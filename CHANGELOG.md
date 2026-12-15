@@ -6,6 +6,10 @@ Notable changes to `go-tilemask`. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Go module and CI pin updates; no API change.
+
 ## [0.1.2] - 2026-11-21
 
 ### Fixed
